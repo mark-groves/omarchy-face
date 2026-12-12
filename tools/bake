@@ -1,0 +1,5 @@
+#!/bin/bash
+# The Linux scene graph uses GL/GLES or Vulkan. Include SPIR-V and both GLSL targets.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+/usr/lib/qt6/bin/qsb --glsl '300 es,150' --qsbversion 64 scan.frag -o scan.frag.qsb
