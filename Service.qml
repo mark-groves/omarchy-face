@@ -14,9 +14,8 @@ import "StreamLimits.js" as Limits
 // lines count is decided in FaceEvents.js.
 //
 // The journal is followed only while /etc/pam.d/sudo or polkit-1 loads a face
-// module. On the Omarchy fork the host draws this plugin's FaceCardFrame.js
-// inside its own polkit dialog and lock screen, so polkit verdicts are left to
-// it there and only sudo gets this card.
+// module. The Omarchy fork draws the card inside polkit and lock itself.
+// On that host only sudo needs the standalone panel.
 //
 // The child is launched by absolute path, with a fixed argument vector and a
 // closed environment, and everything it prints is bounded in StreamLimits.js.

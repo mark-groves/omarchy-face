@@ -4,8 +4,8 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import "FaceCardFrame.js" as FaceCard
-import "FacePaint.js" as FacePaint
 import "CardSchedule.js" as Schedule
 
 // The standalone face card. Service.qml reports face events for sudo, or for
@@ -16,10 +16,6 @@ import "CardSchedule.js" as Schedule
 // never sits on the lock screen. CardFace.qml draws it and decides when each
 // state shows; journal events, `show` and `replay` all reach it through
 // show().
-//
-// The card is drawn the way the fork's host draws it, at op level 3: the frame
-// is numbers from FaceCardFrame.js, painted by FacePaint.js on dark glass with
-// a GPU bloom.
 //
 // The style is this plugin's row in ~/.config/omarchy/shell.json,
 // { "id": "markgroves.polkit-face", "style": "radar" }, written through the
@@ -39,15 +35,13 @@ Item {
   property var manifest: null
   property var service: null   // injected by the host: this plugin's Service.qml
 
-  readonly property int side: 220
+  readonly property int side: Style.space(220)
 
   // This plugin's own row in shell.json.
   property string shellConfigText: ""
   readonly property var settings: root.ownEntry(root.shellConfigText, root.manifest ? root.manifest.id : "")
   readonly property string style: FaceCard.STYLES.indexOf(root.settings.style) !== -1
     ? root.settings.style : FaceCard.DEFAULT_STYLE
-
-  property var theme: FacePaint.FALLBACK
 
   // True from a real face event (the journal's) until its card has gone. A
   // real event ends a preview (`show`, `replay`, `demo`) at once, dropping
@@ -185,7 +179,7 @@ Item {
         opened: face.phase !== "closed",
         state: face.shownState,
         queued: face.queued,
-        quality: face.qualityLevel,
+        renderer: face.renderer,
         style: root.style,
         hostDrawsPolkit: !!(s && s.hostDrawsPolkit),
         services: s ? s.services : null,
@@ -201,17 +195,6 @@ Item {
     onFileChanged: reload()
     onLoaded: root.shellConfigText = text()
     onLoadFailed: root.shellConfigText = ""
-  }
-
-  FileView {
-    path: Quickshell.env("HOME") + "/.local/state/omarchy/current/theme/colors.toml"
-    watchChanges: true
-    printErrors: false
-    onFileChanged: reload()
-    onLoaded: {
-      var named = FacePaint.parseTheme(text())
-      if (named) root.theme = named
-    }
   }
 
   PanelWindow {
@@ -240,7 +223,9 @@ Item {
       anchors.topMargin: Style.space(64)
       side: root.side
       style: root.style
-      theme: root.theme
+      accent: Commons.Color.polkit.accent
+      errorColor: Commons.Color.polkit.textError
+      reducedMotion: Style.reduceMotion
       enterMs: Style.duration(180)
       exitMs: Style.duration(120)
       easeOut: Style.easeOut

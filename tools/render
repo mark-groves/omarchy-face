@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+export QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_SCALE_FACTOR=1
+if [[ -z ${1:-} ]]; then
+  /usr/lib/qt6/bin/qml "$root/tools/Render.qml" -- "$root/preview.png"
+else
+  frames=$(mktemp -d)
+  trap 'rm -rf "$frames"' EXIT
+  /usr/lib/qt6/bin/qml "$root/tools/Render.qml" -- --frames "$frames"
+  ffmpeg -v error -framerate 60 -i "$frames/%04d.png" -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p -movflags +faststart "$1"
+fi
