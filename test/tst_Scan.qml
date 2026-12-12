@@ -33,6 +33,31 @@ Item {
       return grabImage(scan)
     }
 
+    function test_fallbackPalette() {
+      if (scan.accelerated) return
+      const accent = String(scan.accent)
+      const error = String(scan.errorColor)
+      try {
+        scan.reducedMotion = true
+        capture("scanning", 0)
+        scan.accent = "#00ff00"
+        tryVerify(() => {
+          const eye = grabImage(scan).pixel(86, 99)
+          return eye.g > eye.b + .5
+        }, 500, "a still scan follows the accent")
+        capture("notRecognized", 0)
+        scan.errorColor = "#0000ff"
+        tryVerify(() => {
+          const cross = grabImage(scan).pixel(110, 110)
+          return cross.b > cross.r + .5
+        }, 500, "a still miss follows the error colour")
+      } finally {
+        scan.reducedMotion = false
+        scan.accent = accent
+        scan.errorColor = error
+      }
+    }
+
     function test_frames() {
       compare(scan.accelerated, scan.GraphicsInfo.api !== GraphicsInfo.Software)
       const a = capture("scanning", 230)

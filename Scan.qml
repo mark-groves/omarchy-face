@@ -47,6 +47,11 @@ Item {
     Canvas {
       id: fallback
       anchors.fill: parent
+      // Keep dark theme colours legible against the fixed night background.
+      readonly property color ink: Qt.tint(root.accent, "#4078dcff")
+      readonly property color missInk: Qt.tint(root.errorColor, "#40ff6d78")
+      onInkChanged: requestPaint()
+      onMissInkChanged: requestPaint()
       onPaint: {
         const ctx = getContext("2d")
         ctx.reset()
@@ -54,7 +59,7 @@ Item {
         ctx.lineJoin = "round"
         const paths = Art.frame(width, { state: root.cardState, clock: scan.seconds * 1000 })
         for (const op of paths) {
-          ctx.strokeStyle = op[1] === 2 ? "#ff6d78" : "#78dcff"
+          ctx.strokeStyle = op[1] === 2 ? missInk : ink
           ctx.globalAlpha = op[2]
           ctx.lineWidth = op[3]
           ctx.beginPath()
