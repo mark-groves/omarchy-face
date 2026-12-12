@@ -22,10 +22,10 @@ Item {
     name: "FaceScan"
     when: windowShown
 
-    function capture(state, ms) {
+    function capture(state, ms, elapsed = ms) {
       scan.cardState = state
       scan.clockMs = ms
-      scan.elapsedMs = ms
+      scan.elapsedMs = elapsed
       waitForRendering(scan, 80)
       return grabImage(scan)
     }
@@ -56,6 +56,35 @@ Item {
         scan.style = "holo"
         const holo = capture("scanning", 230)
         verify(!radar.equals(a) && !holo.equals(a) && !radar.equals(holo))
+      }
+    }
+
+    // Compare the contours at the nose and cheeks, inside the moving dial.
+    function contourDifference(a, b) {
+      let difference = 0
+      for (let y = 84; y < 132; y += 2)
+        for (let x = 84; x < 136; x += 2)
+          difference += Math.abs(a.pixel(x, y).g - b.pixel(x, y).g)
+      return difference
+    }
+
+    function test_matchPose() {
+      if (!scan.accelerated) return
+      scan.style = "holo"
+      scan.reducedMotion = false
+      // Compare both directions of travel to a match at the centre.
+      // Allow for the small highlights that keep moving on the surface.
+      const front = capture("recognized", 525 + 650, 650)
+      for (const ms of [482, 654, 737, 1542, 2586, 4150]) {
+        const start = capture("scanning", ms)
+        verify(start.equals(capture("recognized", ms, 0)), "continuous first frame at " + ms)
+        const next = capture("recognized", ms + 16, 16)
+        const middle = capture("recognized", ms + 200, 200)
+        const late = capture("recognized", ms + 650, 650)
+        verify(contourDifference(start, next) < contourDifference(start, late) / 2,
+          "no first-frame jump at " + ms)
+        verify(contourDifference(front, late) < contourDifference(front, middle) / 4,
+          "turn finishes facing forward at " + ms)
       }
     }
 

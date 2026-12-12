@@ -255,16 +255,32 @@ void main() {
     blue = mix(vec3(.15, .29, .48), blue, power);
     ice = mix(vec3(.48, .72, .90), ice, power);
     sweepAngle = mod(atan(uv.y, uv.x) + t * 4. - 1.53, 2. * PI);
-    float plane = .71 * cos(3.9 * t) + .063;
+    float plane = .71 * cos(3.9 * t + .96 * (1. - exp(-3.7 * max(t,0.)))) + .063;
     float r = length(uv);
     vec3 col = vec3(.013, .028, .063) + blue * (.10 * exp(-r * r * 2.) + .072 * trail(r - .55, .23));
 
     col += dial(uv, t, plane, ice);
     vec2 screen = (uv - vec2(0., .075)) / .61;
-    float lock = smoothstep(.0, .46, beat);
-    float pan = mode == 2. ? .55 : (mode == 1. ? .26 : .37);
-    float yaw = mix(pan * sin(t * 1.6 - 1.7), 0., lock);
-    float pitch = mix(.046 + .035 * cos(t * 2.), .025, lock);
+    // Both clocks advance together after a verdict. Their difference
+    // holds the scan pose at that instant, even on a late frame.
+    float pose = t - beat;
+    float pan = mode == 2. ? .36 : (mode == 1. ? .18 : .26);
+    float phase = (pose - .525) * 1.12;
+    float yaw = pan * sin(phase);
+    float pitch = .045 + .016 * cos(pose * 1.65);
+    if (beat > 0.) {
+        // Glide to centre before the ring closes. Preserve inward motion
+        // only, limiting the tangent so a near-front match cannot overshoot.
+        float duration = .26 + .28 * smoothstep(0., .36, abs(yaw));
+        float u = min(beat / duration, 1.);
+        float velocity = 1.12 * pan * cos(phase);
+        float inward = clamp(-sign(yaw) * velocity * duration, 0., 2. * abs(yaw));
+        // Quintic Hermite interpolation ends at rest with zero acceleration.
+        float tail = (1. - u) * (1. - u) * (1. - u);
+        float weight = tail * (1. + 3. * u + 6. * u * u);
+        yaw = yaw * weight - sign(yaw) * inward * u * (1. + 3. * u) * tail;
+        pitch = mix(.045, pitch, weight);
+    }
     if (result < 0.) {
         float row = hash(vec2(floor(uv.y * 34.), .5));
         screen.x += (row - .5) * step(.79, row) * .14 * sin(beat * 24.) * trail(beat - .17, .12);

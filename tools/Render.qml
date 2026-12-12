@@ -29,7 +29,8 @@ Window {
         anchors.verticalCenter: parent.verticalCenter
         x: win.movie ? 40 : 36 + index * 468
         style: win.movie ? Art.STYLES[win.shot] : "hud"
-        clockMs: win.movie ? win.within * 1000/60 : (index === 0 ? 477 : 1990)
+        // Show a second pass of the beam and two fast, nearly frontal results.
+        clockMs: win.movie ? win.within * 1000/60 : (index === 0 ? 1788 : 1175)
         elapsedMs: win.movie ? Math.max(0,clockMs - 2200) : 655
         cardState: win.movie
           ? (clockMs < 2200 ? "scanning" : win.shot === 1 ? "notRecognized" : "recognized")

@@ -1,6 +1,6 @@
 # Omarchy Face
 
-A 3D scan for sudo, polkit and the Omarchy lock screen. A ribbon of light follows the forehead, nose and lips as the head turns. A match brings the face forward and closes the ring around a check. A miss breaks the ring into segments and draws a cross.
+A 3D scan for sudo, polkit and the Omarchy lock screen. A ribbon of light follows the forehead, nose and lips as the head turns. On a match the head glides to centre as the ring closes around a check. A miss breaks the ring into segments and draws a cross.
 
 ![Lattice view during a scan, a match and a miss](preview.png)
 
