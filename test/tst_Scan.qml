@@ -13,7 +13,10 @@ Item {
 
   CardFace {
     id: panel
-    anchors.fill: parent
+    // Match Card.qml, where the panel positions the card but doesn't size it.
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    side: 184
     enterMs: 0
     exitMs: 0
   }
@@ -96,13 +99,20 @@ Item {
     }
 
     function test_schedule() {
+      compare(panel.width, panel.side)
+      compare(panel.height, panel.side)
       panel.reducedMotion = true
+      const closed = grabImage(panel)
       panel.show("scanning")
+      tryVerify(() => !closed.equals(grabImage(panel)), 500, "the standalone card draws the scan")
       panel.show("notRecognized")
       compare(panel.shownState, "notRecognized")
       tryCompare(panel, "phase", "closed", 2000)
       compare(panel.lastProbe.ticks, 0)
+      tryVerify(() => closed.equals(grabImage(panel)), 500, "the card disappears after the result")
       panel.reducedMotion = false
+      panel.enterMs = 180
+      panel.exitMs = 120
       panel.show("scanning")
       panel.show("recognized")
       compare(panel.shownState, "scanning")

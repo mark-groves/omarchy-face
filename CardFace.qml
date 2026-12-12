@@ -193,11 +193,23 @@ Item {
 
   function enter() {
     exitAnimation.stop()
+    // A zero-duration render-thread animator can leave the card transparent.
+    if (root.enterMs <= 0) {
+      card.opacity = 1
+      card.scale = 1
+      return
+    }
     enterAnimation.restart()
   }
 
   function leave() {
     enterAnimation.stop()
+    if (root.exitMs <= 0) {
+      card.opacity = 0
+      card.scale = 0.97
+      root.apply(Schedule.finishClose(root.schedule))
+      return
+    }
     exitAnimation.restart()
   }
 
